@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load dict_filters %}
+{% block title %}Attendance — Srinri College{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+{% block content %}
+
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <select name="section" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">-- Select Section --</option>
+          {% for s in sections %}
+          <option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == section_id %}selected{% endif %}>
+            {{ s.group.name }} - Year {{ s.year }} - {{ s.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <input type="date" name="date" value="{{ selected_date }}" class="form-control form-control-sm" onchange="this.form.submit()">
+      </div>
+      <div class="col-auto">
+        <a href="{% url 'attendance_report' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-bar-chart"></i> Monthly Report</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if stats %}
+<div class="d-flex gap-2 mb-3">
+  <span class="badge bg-success p-2 fs-6">Present: {{ stats.present }}</span>
+  <span class="badge bg-danger p-2 fs-6">Absent: {{ stats.absent }}</span>
+  <span class="badge bg-warning text-dark p-2 fs-6">Late: {{ stats.late }}</span>
+  <span class="badge bg-secondary p-2 fs-6">Not Marked: {{ stats.not_marked }}</span>
+</div>
+{% endif %}
+
+{% if selected_section and students %}
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+    <span class="fw-bold">{{ selected_section }} — {{ selected_date }}</span>
+    <span class="text-muted small">{{ students|length }} students</span>
+  </div>
+  <div class="card-body p-0">
+    <form method="post" action="{% url 'attendance_mark' %}">
+      {% csrf_token %}
+      <input type="hidden" name="section_id" value="{{ selected_section.pk }}">
+      <input type="hidden" name="date" value="{{ selected_date }}">
+      <table class="table table-hover mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Admission No</th>
+            <th>Student Name</th>
+            <th>
+              <span class="text-success me-2">Present</span>
+              <span class="text-danger me-2">Absent</span>
+              <span class="text-warning">Late</span>
+            </th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          {% with current_status=attendance_map|default_if_none:"" %}
+          <tr>
+            <td class="small text-muted">{{ forloop.counter }}</td>
+            <td class="small text-muted">{{ student.admission_number }}</td>
+            <td class="fw-500">{{ student.name }}</td>
+            <td>
+              <div class="d-flex gap-3">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="status_{{ student.pk }}" value="P" id="p_{{ student.pk }}"
+                    {% if attendance_map %}{% if attendance_map|get_item:student.pk == 'P' %}checked{% endif %}{% else %}checked{% endif %}>
+                  <label class="form-check-label text-success" for="p_{{ student.pk }}">P</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="status_{{ student.pk }}" value="A" id="a_{{ student.pk }}"
+                    {% if attendance_map %}{% if attendance_map|get_item:student.pk == 'A' %}checked{% endif %}{% endif %}>
+                  <label class="form-check-label text-danger" for="a_{{ student.pk }}">A</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input" type="radio" name="status_{{ student.pk }}" value="L" id="l_{{ student.pk }}"
+                    {% if attendance_map %}{% if attendance_map|get_item:student.pk == 'L' %}checked{% endif %}{% endif %}>
+                  <label class="form-check-label text-warning" for="l_{{ student.pk }}">L</label>
+                </div>
+              </div>
+            </td>
+            <td><input type="text" name="remarks_{{ student.pk }}" class="form-control form-control-sm" style="width:130px" placeholder="Optional"></td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="p-3 border-top">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Save Attendance</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% elif selected_section %}
+<div class="alert alert-info">No active students in this section.</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-calendar-check fs-1 d-block mb-2"></i>
+  Select a section and date above to mark attendance.
+</div>
+{% endif %}
+{% endblock %}

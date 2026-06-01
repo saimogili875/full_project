@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Assign Fee — {{ student.name }}{% endblock %}
+{% block page_title %}Assign Fee Structure{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm" style="max-width:500px">
+  <div class="card-body p-4">
+    <h5 class="mb-1">{{ student.name }}</h5>
+    <p class="text-muted small mb-4">{{ student.admission_number }} | Year: {{ active_year }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Total Fee (₹)</label>
+        <input type="number" name="total_fee" class="form-control" value="{{ student_fee.total_fee }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Installment 1 Due (₹)</label>
+        <input type="number" name="installment1_due" class="form-control" value="{{ student_fee.installment1_due }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Installment 2 Due (₹)</label>
+        <input type="number" name="installment2_due" class="form-control" value="{{ student_fee.installment2_due }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Installment 3 Due (₹)</label>
+        <input type="number" name="installment3_due" class="form-control" value="{{ student_fee.installment3_due }}">
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="{% url 'fee_detail' student.pk %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

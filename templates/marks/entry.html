@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Enter Marks{% endblock %}
+{% block page_title %}Enter Marks — {{ exam.get_exam_type_display }}{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <select name="section" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">-- Select Section --</option>
+          {% for s in sections %}
+          <option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == section_id %}selected{% endif %}>
+            {{ s.group.name }} - Year {{ s.year }} - {{ s.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <a href="{% url 'exam_list' %}" class="btn btn-outline-secondary btn-sm">Back to Exams</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if selected_section and rows %}
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-bold py-3">
+    {{ exam.get_exam_type_display }} — {{ selected_section }} — Max: {{ exam.max_marks }}
+  </div>
+  <div class="card-body p-0">
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="section_id" value="{{ selected_section.pk }}">
+      <div class="table-responsive">
+        <table class="table table-bordered mb-0">
+          <thead class="bg-light">
+            <tr>
+              <th style="min-width:160px">Student</th>
+              {% for subject in subjects %}
+              <th class="text-center" style="min-width:90px;font-size:0.75rem">{{ subject }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td>
+                <div class="fw-500 small">{{ row.student.name }}</div>
+                <div class="text-muted" style="font-size:0.7rem">{{ row.student.admission_number }}</div>
+              </td>
+              {% for i in "0123456789" %}
+              {% if forloop.counter0 < subjects|length %}
+              <td class="text-center p-1">
+                <input type="number"
+                  name="mark_{{ row.student.pk }}_{{ subjects|slice:forloop.counter0|first }}"
+                  class="form-control form-control-sm text-center"
+                  style="width:70px;margin:auto"
+                  min="0" max="{{ exam.max_marks }}" step="0.5"
+                  value="{{ row.marks|slice:forloop.counter0|first }}"
+                  placeholder="—">
+              </td>
+              {% endif %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3 border-top">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Save Marks</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% elif selected_section %}
+<div class="alert alert-info">No students in this section.</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-journal-text fs-1 d-block mb-2"></i>
+  Select a section to enter marks.
+</div>
+{% endif %}
+{% endblock %}

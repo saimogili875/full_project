@@ -1,0 +1,10 @@
+Django>=4.2
+psycopg2-binary
+pillow
+openpyxl
+python-decouple
+cloudinary
+django-cloudinary-storage
+reportlab
+whitenoise
+gunicorn

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Collect Fee — {{ student.name }}{% endblock %}
+{% block page_title %}Collect Fee Payment{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm" style="max-width:500px">
+  <div class="card-body p-4">
+    <h5 class="mb-1">{{ student.name }}</h5>
+    <p class="text-muted small mb-1">{{ student.admission_number }} | {{ active_year }}</p>
+    <div class="d-flex gap-3 mb-4">
+      <span class="small">Total: <strong>₹{{ student_fee.total_fee|floatformat:0 }}</strong></span>
+      <span class="small text-success">Paid: <strong>₹{{ student_fee.total_paid|floatformat:0 }}</strong></span>
+      <span class="small text-danger">Pending: <strong>₹{{ student_fee.total_pending|floatformat:0 }}</strong></span>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Installment</label>
+        <select name="installment" class="form-select" required>
+          <option value="1">Installment 1 (Due: ₹{{ student_fee.installment1_due|floatformat:0 }}, Paid: ₹{{ student_fee.installment1_paid|floatformat:0 }})</option>
+          <option value="2">Installment 2 (Due: ₹{{ student_fee.installment2_due|floatformat:0 }}, Paid: ₹{{ student_fee.installment2_paid|floatformat:0 }})</option>
+          <option value="3">Installment 3 (Due: ₹{{ student_fee.installment3_due|floatformat:0 }}, Paid: ₹{{ student_fee.installment3_paid|floatformat:0 }})</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Amount (₹)</label>
+        <input type="number" name="amount" class="form-control" required min="1">
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Payment Mode</label>
+        <select name="payment_mode" class="form-select">
+          <option value="cash">Cash</option>
+          <option value="upi">UPI</option>
+          <option value="dd">DD</option>
+          <option value="cheque">Cheque</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Remarks (optional)</label>
+        <input type="text" name="remarks" class="form-control" placeholder="Any notes...">
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Collect Payment</button>
+        <a href="{% url 'fee_detail' student.pk %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

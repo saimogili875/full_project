@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.name }} — Profile{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <!-- Left: Personal Info -->
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center py-4">
+        {% if student.photo %}
+        <img src="{{ student.photo.url }}" width="100" height="100"
+             style="border-radius:50%;object-fit:cover;border:3px solid #e2e8f0" class="mb-3">
+        {% else %}
+        <div style="width:100px;height:100px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem" >
+          <i class="bi bi-person" style="font-size:2.5rem;color:#94a3b8"></i>
+        </div>
+        {% endif %}
+        <h5 class="mb-1">{{ student.name }}</h5>
+        <div class="text-muted small mb-3">{{ student.section|default:'No Section' }}</div>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+          <a href="{% url 'student_edit' student.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+          <a href="{% url 'student_transfer' student.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left-right me-1"></i>Transfer</a>
+          <a href="{% url 'student_promote' student.pk %}" class="btn btn-sm btn-outline-success"><i class="bi bi-arrow-up me-1"></i>Promote</a>
+        </div>
+      </div>
+      <div class="card-body border-top pt-3">
+        <table class="table table-sm mb-0">
+          <tr><td class="text-muted small">Admission No</td><td class="fw-500">{{ student.admission_number }}</td></tr>
+          <tr><td class="text-muted small">Hall Ticket</td><td>{{ student.hall_ticket_number|default:'-' }}</td></tr>
+          <tr><td class="text-muted small">Father</td><td>{{ student.father_name }}</td></tr>
+          <tr><td class="text-muted small">Mother</td><td>{{ student.mother_name }}</td></tr>
+          <tr><td class="text-muted small">Mobile</td><td>{{ student.mobile }}</td></tr>
+          <tr><td class="text-muted small">Aadhaar</td><td>{{ student.aadhaar|default:'-' }}</td></tr>
+          <tr><td class="text-muted small">Group</td><td>{{ student.section.group.name|default:'-' }}</td></tr>
+          <tr><td class="text-muted small">Year</td><td>{{ student.section.get_year_display|default:'-' }}</td></tr>
+          <tr><td class="text-muted small">Section</td><td>{{ student.section.name|default:'-' }}</td></tr>
+          <tr><td class="text-muted small">Admitted</td><td>{{ student.date_of_admission }}</td></tr>
+          <tr><td class="text-muted small">Address</td><td class="small">{{ student.address|default:'-' }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Tabs -->
+  <div class="col-md-8">
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#attendance">Attendance</a></li>
+      <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#marks">Marks</a></li>
+      <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#fees">Fees</a></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Attendance -->
+      <div class="tab-pane active" id="attendance">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+              <thead class="bg-light"><tr><th>Date</th><th>Status</th><th>Remarks</th></tr></thead>
+              <tbody>
+                {% for a in attendance %}
+                <tr>
+                  <td>{{ a.date }}</td>
+                  <td>
+                    {% if a.status == 'P' %}<span class="badge bg-success">Present</span>
+                    {% elif a.status == 'A' %}<span class="badge bg-danger">Absent</span>
+                    {% else %}<span class="badge bg-warning text-dark">Late</span>{% endif %}
+                  </td>
+                  <td class="text-muted small">{{ a.remarks|default:'-' }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-3">No attendance records</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Marks -->
+      <div class="tab-pane" id="marks">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+              <thead class="bg-light"><tr><th>Exam</th><th>Subject</th><th>Marks</th></tr></thead>
+              <tbody>
+                {% for m in marks %}
+                <tr>
+                  <td>{{ m.exam.get_exam_type_display }}</td>
+                  <td>{{ m.subject }}</td>
+                  <td>{% if m.is_absent %}<span class="badge bg-danger">Absent</span>{% else %}{{ m.marks_obtained }}/{{ m.exam.max_marks }}{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-center text-muted py-3">No marks records</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fees -->
+      <div class="tab-pane" id="fees">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            {% if fees %}
+            <div class="row g-3 mb-3">
+              <div class="col-4 text-center">
+                <div class="fs-4 fw-700 text-primary">₹{{ fees.total_fee }}</div>
+                <div class="text-muted small">Total Fee</div>
+              </div>
+              <div class="col-4 text-center">
+                <div class="fs-4 fw-700 text-success">₹{{ fees.total_paid }}</div>
+                <div class="text-muted small">Paid</div>
+              </div>
+              <div class="col-4 text-center">
+                <div class="fs-4 fw-700 text-danger">₹{{ fees.total_pending }}</div>
+                <div class="text-muted small">Pending</div>
+              </div>
+            </div>
+            <div class="progress mb-3" style="height:10px">
+              <div class="progress-bar bg-success" style="width:{{ fees.payment_percentage }}%"></div>
+            </div>
+            <table class="table table-sm">
+              <tr><th></th><th>Due</th><th>Paid</th><th>Pending</th></tr>
+              <tr>
+                <td class="text-muted small">Installment 1</td>
+                <td>₹{{ fees.installment1_due }}</td>
+                <td class="text-success">₹{{ fees.installment1_paid }}</td>
+                <td class="text-danger">₹{{ fees.installment1_due|add:"-"|add:fees.installment1_paid }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted small">Installment 2</td>
+                <td>₹{{ fees.installment2_due }}</td>
+                <td class="text-success">₹{{ fees.installment2_paid }}</td>
+                <td class="text-danger">₹{{ fees.installment2_due|add:"-"|add:fees.installment2_paid }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted small">Installment 3</td>
+                <td>₹{{ fees.installment3_due }}</td>
+                <td class="text-success">₹{{ fees.installment3_paid }}</td>
+                <td class="text-danger">₹{{ fees.installment3_due|add:"-"|add:fees.installment3_paid }}</td>
+              </tr>
+            </table>
+            {% else %}
+            <div class="text-center text-muted py-3">No fee record found</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

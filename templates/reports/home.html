@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Reports — Srinri College{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block content %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#1a56db,#3b82f6)">
+      <i class="bi bi-people-fill"></i>
+      <div class="value">{{ total_students }}</div>
+      <div class="label">Total Students</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#059669,#6ee7b7)">
+      <i class="bi bi-cash-coin"></i>
+      <div class="value">₹{{ total_paid|floatformat:0 }}</div>
+      <div class="label">Total Fees Collected</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#be123c,#fda4af)">
+      <i class="bi bi-exclamation-circle-fill"></i>
+      <div class="value">₹{{ total_pending|floatformat:0 }}</div>
+      <div class="label">Fees Pending</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#d97706,#fde68a)">
+      <i class="bi bi-cash-stack"></i>
+      <div class="value">₹{{ month_payments|floatformat:0 }}</div>
+      <div class="label">This Month Collection</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#059669,#6ee7b7)">
+      <i class="bi bi-calendar-check-fill"></i>
+      <div class="value">{{ today_present }}</div>
+      <div class="label">Today Present</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:linear-gradient(135deg,#dc2626,#fca5a5)">
+      <i class="bi bi-calendar-x-fill"></i>
+      <div class="value">{{ today_absent }}</div>
+      <div class="label">Today Absent</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-bold py-3">Quick Links</div>
+      <div class="card-body">
+        <div class="d-flex flex-column gap-2">
+          <a href="{% url 'attendance_report' %}" class="btn btn-outline-primary text-start">
+            <i class="bi bi-calendar-check me-2"></i> Attendance Report
+          </a>
+          <a href="{% url 'marks_report' %}" class="btn btn-outline-primary text-start">
+            <i class="bi bi-journal-text me-2"></i> Marks Report
+          </a>
+          <a href="{% url 'fee_list' %}" class="btn btn-outline-primary text-start">
+            <i class="bi bi-cash-stack me-2"></i> Fee Report
+          </a>
+          <a href="{% url 'student_list' %}" class="btn btn-outline-primary text-start">
+            <i class="bi bi-people me-2"></i> Student List
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-bold py-3">Students per Section</div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="bg-light">
+            <tr><th>Section</th><th>Group</th><th>Year</th><th>Students</th></tr>
+          </thead>
+          <tbody>
+            {% for row in section_data %}
+            <tr>
+              <td>{{ row.section.name }}</td>
+              <td>{{ row.section.group.name }}</td>
+              <td>Year {{ row.section.year }}</td>
+              <td><span class="badge bg-primary">{{ row.count }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">No sections yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

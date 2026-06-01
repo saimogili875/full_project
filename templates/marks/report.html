@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Marks Report{% endblock %}
+{% block page_title %}Marks Report{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-3">
+        <select name="section" class="form-select form-select-sm">
+          <option value="">-- Select Section --</option>
+          {% for s in sections %}
+          <option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == section_id %}selected{% endif %}>
+            {{ s.group.name }} - Year {{ s.year }} - {{ s.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="exam" class="form-select form-select-sm">
+          <option value="">-- Select Exam --</option>
+          {% for e in exams %}
+          <option value="{{ e.pk }}" {% if e.pk|stringformat:"s" == exam_id %}selected{% endif %}>
+            {{ e.get_exam_type_display }} — {{ e.date|date:"d M Y" }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary btn-sm">View Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if report_data %}
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-bold py-3">
+    {{ selected_exam.get_exam_type_display }} — {{ selected_section }}
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th>#</th><th>Name</th>
+            {% for subject in subjects %}<th>{{ subject }}</th>{% endfor %}
+            <th class="fw-bold">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in report_data %}
+          <tr>
+            <td class="small text-muted">{{ forloop.counter }}</td>
+            <td class="fw-500">{{ row.student.name }}</td>
+            {% for m in row.mark_list %}
+            <td>
+              {% if m %}
+                {% if m.is_absent %}<span class="badge bg-secondary">AB</span>
+                {% else %}{{ m.marks_obtained }}{% endif %}
+              {% else %}—{% endif %}
+            </td>
+            {% endfor %}
+            <td class="fw-bold text-primary">{{ row.total|floatformat:0 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-journal-text fs-1 d-block mb-2"></i>
+  Select a section and exam to view the marks report.
+</div>
+{% endif %}
+{% endblock %}

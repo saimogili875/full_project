@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Add Exam{% endblock %}
+{% block page_title %}Add Exam{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm" style="max-width:450px">
+  <div class="card-body p-4">
+    <p class="text-muted small">Academic Year: <strong>{{ active_year|default:"Not set — please set an active academic year first" }}</strong></p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Exam Type</label>
+        <select name="exam_type" class="form-select" required>
+          {% for val, label in exam_types %}
+          <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Date</label>
+        <input type="date" name="date" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Max Marks</label>
+        <input type="number" name="max_marks" class="form-control" value="100" required>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save Exam</button>
+        <a href="{% url 'exam_list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
